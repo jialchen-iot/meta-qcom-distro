@@ -30,6 +30,13 @@ DISTRO_FEATURES:append = " \
     x11 \
 "
 
+# ROS 2 (ros2-jazzy) is enabled by default in qcom-distro.
+DISTRO_FEATURES:append = " ros2-jazzy"
+
+# Pull in the ROS SDK tuning (nativesdk toolchain packages, ROS_SDK_*)
+# only when the ros2-jazzy feature is enabled.
+require ${@'conf/distro/include/qcom-robotics-sdk.inc' if bb.utils.contains('DISTRO_FEATURES', 'ros2-jazzy', True, False, d) else ''}
+
 # Use systemd init manager for system initialization.
 INIT_MANAGER = "systemd"
 

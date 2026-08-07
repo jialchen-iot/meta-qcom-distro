@@ -43,5 +43,25 @@ CORE_IMAGE_BASE_INSTALL += " \
 # IMSDK currently only used and tested on ARMv8 (aarch64) machines.
 CORE_IMAGE_BASE_INSTALL:append:aarch64 = " gst-plugins-imsdk-oss gst-plugins-imsdk-python"
 
+# Robotics overlays
+#
+# When ros2-jazzy is enabled, pull in the ROS 2 packagegroups and the QIRP SDK
+# packaging flow. psdk-image adds do_generate_qirp_sdk (produces
+# qirp-sdk_${SDK_VERSION}.tar.gz); rootfs-symlink creates /usr/ros -> /opt/ros.
+# Both classes are in this layer (classes/), so inheriting here is safe and
+# means qcom-multimedia-proprietary-image picks them up via its `require` of
+# this file -- no separate bbappend needed on the proprietary side.
+CORE_IMAGE_BASE_INSTALL:append = " \
+    ${@bb.utils.contains('DISTRO_FEATURES', 'ros2-jazzy', ' packagegroup-qcom-ros2 packagegroup-robotics-opensource qirp-sdk', '', d)} \
+"
+
+inherit ${@bb.utils.contains('DISTRO_FEATURES', 'ros2-jazzy', 'psdk-image rootfs-symlink', '', d)}
+
+ROOTFS_SYMLINK_PAIRS = "${@bb.utils.contains('DISTRO_FEATURES', 'ros2-jazzy', \
+    bb.utils.contains('DISTRO_FEATURES', 'sota', \
+        '/usr/ros:/var/rootdirs/opt/ros', \
+        '/usr/ros:/opt/ros', d), \
+    '', d)}"
+
 # let's make sure we have a good image.
 REQUIRED_DISTRO_FEATURES += "wayland"

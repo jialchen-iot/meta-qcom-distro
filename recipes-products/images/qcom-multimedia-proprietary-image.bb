@@ -26,4 +26,14 @@ CORE_IMAGE_BASE_INSTALL:append = " \
     ${@bb.utils.contains('BBFILE_COLLECTIONS', 'meta-audioreach', ' packagegroup-audioreach', '', d)} \
 "
 
+# Robotics overlays
+#
+# Referenced by name only, so this layer stays independent of
+# meta-qcom-robotics-sdk. Adding the two proprietary packagegroups makes this
+# image content-equivalent to qcom-robotics-proprietary-image when ros2-jazzy is
+# enabled; the QIRP SDK flow is injected by a bbappend in that layer.
+CORE_IMAGE_BASE_INSTALL:append = " \
+    ${@bb.utils.contains('DISTRO_FEATURES', 'ros2-jazzy', ' packagegroup-oss-with-prop-deps packagegroup-robotics-proprietary', '', d)} \
+"
+
 TOOLCHAIN_HOST_TASK:append = " nativesdk-protobuf-camx-compiler"
